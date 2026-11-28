@@ -30,7 +30,10 @@
 
 static NvBool _dummyKvmIsP2PSupported(NvU32 gpuMask)
 {
-    return NV_FALSE;
+    // Unlocked: allow PCIe P2P inside KVM / VFIO passthrough VMs without
+    // requiring a proprietary peer-clique PCI capability.
+    (void)gpuMask;
+    return NV_TRUE;
 }
 
 //

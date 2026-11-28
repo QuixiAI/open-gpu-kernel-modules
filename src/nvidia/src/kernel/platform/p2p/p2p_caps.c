@@ -704,21 +704,13 @@ _p2pCapsGetHostSystemStatusOverPcieBar1
     NvBool   bCommonPciSwitchFound
 )
 {
-    OBJSYS *pSys = SYS_GET_INSTANCE();
+    // Unlocked: allow BAR1 P2P read and write on all host CPUs/chipsets,
+    // not only RYZEN / XEON_SPR or GPUs behind a common PCIe switch.
+    (void)pGpu;
+    (void)bCommonPciSwitchFound;
 
     *pP2PWriteCapStatus = NV0000_P2P_CAPS_STATUS_OK;
-
-    if (bCommonPciSwitchFound ||
-        (pSys->cpuInfo.type == NV0000_CTRL_SYSTEM_CPU_TYPE_RYZEN) ||
-        (pSys->cpuInfo.type == NV0000_CTRL_SYSTEM_CPU_TYPE_XEON_SPR))
-    {
-        *pP2PReadCapStatus = NV0000_P2P_CAPS_STATUS_OK;
-    }
-    else
-    {
-        *pP2PReadCapStatus = NV0000_P2P_CAPS_STATUS_CHIPSET_NOT_SUPPORTED;
-        NV_PRINTF(LEVEL_INFO, "Unrecognized CPU. Read Cap is disabled\n");
-    }
+    *pP2PReadCapStatus  = NV0000_P2P_CAPS_STATUS_OK;
 
     return NV_OK;
 }

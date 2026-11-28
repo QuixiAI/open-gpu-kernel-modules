@@ -1828,10 +1828,11 @@ NvBool kbifAllowGpuReqPcieAtomics_GH100
     KernelBif *pKernelBif
 )
 {
-    OBJSYS *pSys = SYS_GET_INSTANCE();
-    OBJCL  *pCl  = SYS_GET_CL(pSys);
-
-    return pCl->getProperty(pCl, PDB_PROP_CL_BUG_3562968_WAR_ALLOW_PCIE_ATOMICS);
+    // Unlocked: allow PCIe requester/outbound atomics without gating on
+    // NVIDIA's chipset allowlist (PDB_PROP_CL_BUG_3562968_WAR_ALLOW_PCIE_ATOMICS).
+    (void)pGpu;
+    (void)pKernelBif;
+    return NV_TRUE;
 }
 
 /*!

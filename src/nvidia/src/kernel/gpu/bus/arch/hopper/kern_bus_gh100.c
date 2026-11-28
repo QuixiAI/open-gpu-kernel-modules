@@ -1579,14 +1579,9 @@ kbusIsPcieBar1P2PMappingSupported_GH100
 {
     NvU32      gpuInst0   = gpuGetInstance(pGpu0);
     NvU32      gpuInst1   = gpuGetInstance(pGpu1);
-    KernelBif *pKernelBif = GPU_GET_KERNEL_BIF(pGpu0);
 
-    // Only support if available by default, or if forced by regkey.
-    if ((pKernelBif->pcieP2PType != NV_REG_STR_RM_PCIEP2P_TYPE_BAR1) &&
-        !pKernelBus0->getProperty(pKernelBus0, PDB_PROP_KBUS_SUPPORT_BAR1_P2P_BY_DEFAULT))
-    {
-        return NV_FALSE;
-    }
+    // Unlocked: allow BAR1 P2P whenever static BAR1 is enabled on both GPUs
+    // (no PDB_PROP_KBUS_SUPPORT_BAR1_P2P_BY_DEFAULT SKU gate).
 
     // Not loopback support
     if (pGpu0 == pGpu1)

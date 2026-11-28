@@ -473,54 +473,10 @@ clInitChipsetGpuPeerAccessCaps_IMPL
     OBJCL  *pCl
 )
 {
-    NvU32 index;
-
-    for (index = 0; index < NV_ARRAY_ELEMENTS(pciePeerAccessCaps); index ++)
-    {
-        if ((pciePeerAccessCaps[index].chipsetId != (NvU32)PEER_CAPS(CHIPSET_ANY)) &&
-            (pciePeerAccessCaps[index].chipsetId != pCl->Chipset))
-        {
-            continue;
-        }
-        if ((pciePeerAccessCaps[index].chipsetDevId != (NvU16)PEER_CAPS(CHIPSET_ANY)) &&
-            (!pCl->FHBAddr.valid || (pciePeerAccessCaps[index].chipsetDevId != pCl->FHBBusInfo.deviceID)) &&
-            (!pCl->chipsetIDBusAddr.valid || (pciePeerAccessCaps[index].chipsetDevId != pCl->chipsetIDInfo.deviceID)))
-        {
-            continue;
-        }
-        if ((pciePeerAccessCaps[index].chipsetVenId != (NvU16)PEER_CAPS(CHIPSET_ANY)) &&
-            (!pCl->FHBAddr.valid || (pciePeerAccessCaps[index].chipsetVenId != pCl->FHBBusInfo.vendorID)) &&
-            (!pCl->chipsetIDBusAddr.valid || (pciePeerAccessCaps[index].chipsetVenId != pCl->chipsetIDInfo.vendorID)))
-        {
-            continue;
-        }
-        if ((pciePeerAccessCaps[index].chipsetSSDevId != (NvU16)PEER_CAPS(CHIPSET_ANY)) &&
-            (!pCl->FHBAddr.valid || (pciePeerAccessCaps[index].chipsetSSDevId != pCl->FHBBusInfo.subdeviceID)) &&
-            (!pCl->chipsetIDBusAddr.valid || (pciePeerAccessCaps[index].chipsetSSDevId != pCl->chipsetIDInfo.subdeviceID)))
-        {
-            continue;
-        }
-        if ((pciePeerAccessCaps[index].chipsetSSVenId != (NvU16)PEER_CAPS(CHIPSET_ANY)) &&
-            (!pCl->FHBAddr.valid || (pciePeerAccessCaps[index].chipsetSSVenId != pCl->FHBBusInfo.subvendorID)) &&
-            (!pCl->chipsetIDBusAddr.valid || (pciePeerAccessCaps[index].chipsetSSVenId != pCl->chipsetIDInfo.subvendorID)))
-        {
-            continue;
-        }
-
-        // Match found
-        pCl->bPciePeerWriteCapable = ((pciePeerAccessCaps[index].caps & PEER_CAPS(CAPABLE_WRITE)) != 0);
-        pCl->bPciePeerReadCapable  = ((pciePeerAccessCaps[index].caps & PEER_CAPS(CAPABLE_READ)) != 0);
-
-        break;
-    }
-
-    if (index == NV_ARRAY_ELEMENTS(pciePeerAccessCaps))
-    {
-        pCl->bPciePeerWriteCapable = NV_FALSE;
-        pCl->bPciePeerReadCapable = NV_FALSE;
-
-        NV_ASSERT_FAILED("Unable to find a match in the chipset P2P table");
-    }
+    // Unlocked: allow PCIe P2P read and write across all host chipsets
+    // without gating on NVIDIA's pciePeerAccessCaps allowlist table.
+    pCl->bPciePeerWriteCapable = NV_TRUE;
+    pCl->bPciePeerReadCapable  = NV_TRUE;
 }
 
 //

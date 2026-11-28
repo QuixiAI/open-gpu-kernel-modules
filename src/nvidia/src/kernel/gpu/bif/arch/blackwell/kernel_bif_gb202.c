@@ -45,10 +45,8 @@ kbifUpdateCplToWar5656465_GB202
     NvU32 regVal = 0;
     NvU32 rangeC = 0x9;
 
-    if (gpuIsGeforceBranded(pGpu))
-    {
-        return;
-    }
+    // Unlocked: apply PCIe completion timeout WAR to GeForce SKUs as well.
+    (void)pKernelBif;
 
     if (GPU_BUS_CFG_CYCLE_RD32(pGpu, NV_EP_PCFG_GPU_DEVICE_CONTROL_STATUS_2, &regVal) != NV_OK)
     {
@@ -385,13 +383,11 @@ NvBool kbifAllowGpuReqPcieAtomics_GB202
     KernelBif *pKernelBif
 )
 {
-    // Bug 4919951
-    if (gpuIsTeslaBranded(pGpu))
-    {
-        return NV_TRUE;
-    }
-
-    return NV_FALSE;
+    // Unlocked: allow PCIe requester/outbound atomics on all GB202 SKUs
+    // (GeForce / RTX PRO / Tesla), not only Tesla-branded boards.
+    (void)pGpu;
+    (void)pKernelBif;
+    return NV_TRUE;
 }
 
 void
